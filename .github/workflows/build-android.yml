@@ -1,0 +1,32 @@
+
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract project
+        run: |
+          mkdir -p project
+          unzip -o CityFreedom_Android_CloudBuild.zip -d project
+          test -f project/project.godot
+
+      - name: Build APK
+        run: |
+          mkdir -p project/build
+          godot --headless --path project --export-debug "Android" project/build/CityFreedom.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: CityFreedom-Android-APK
+          path: project/build/CityFreedom.apk
